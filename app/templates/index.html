@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Air Quality Prediction</title>
+
+<style>
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BACKGROUND VIDEO – FIXED (NO TOP CROP) */
+#bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: -1;
+    filter: brightness(65%);
+}
+
+/* OVERLAY */
+.overlay {
+    background-color: rgba(0, 0, 0, 0.55);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* CARD */
+.card {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 30px;
+    width: 350px;
+    border-radius: 14px;
+    box-shadow: 0px 15px 35px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    backdrop-filter: blur(4px);
+}
+
+/* TITLE */
+h2 {
+    margin-bottom: 20px;
+    color: #ecf0f1;
+}
+
+/* INPUTS */
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+}
+
+/* BUTTONS */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    color: white;
+}
+
+.predict-btn {
+    background-color: #27ae60;
+}
+.predict-btn:hover {
+    background-color: #219150;
+}
+
+.clear-btn {
+    background-color: #e74c3c;
+    margin-top: 8px;
+}
+.clear-btn:hover {
+    background-color: #c0392b;
+}
+
+/* RESULT */
+.result {
+    margin-top: 20px;
+    padding: 14px;
+    background-color: #ecf0f1;
+    border-radius: 6px;
+    font-size: 18px;
+    color: #2c3e50;
+}
+
+/* AQI COLORS */
+.aqi-good {
+    color: #27ae60;
+    font-weight: bold;
+}
+.aqi-moderate {
+    color: #f1c40f;
+    font-weight: bold;
+}
+.aqi-poor {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+/* FOOTER */
+.footer {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #ecf0f1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND VIDEO -->
+<video autoplay muted loop playsinline id="bg-video">
+    <source src="{{ url_for('static', filename='bg_video.mp4') }}" type="video/mp4">
+    Your browser does not support HTML5 video.
+</video>
+
+<div class="overlay">
+<div class="card">
+
+    <h2>🌍 Air Quality Prediction</h2>
+
+    <form method="post">
+        <input type="number" step="any" name="PM10" placeholder="PM10"
+               value="{{ request.form.get('PM10', '') }}" required>
+
+        <input type="number" step="any" name="NO2" placeholder="NO2"
+               value="{{ request.form.get('NO2', '') }}" required>
+
+        <input type="number" step="any" name="SO2" placeholder="SO2"
+               value="{{ request.form.get('SO2', '') }}" required>
+
+        <input type="number" step="any" name="CO" placeholder="CO"
+               value="{{ request.form.get('CO', '') }}" required>
+
+        <input type="number" step="any" name="O3" placeholder="O3"
+               value="{{ request.form.get('O3', '') }}" required>
+
+        <button type="submit" class="predict-btn">Predict PM2.5</button>
+    </form>
+
+    <a href="/" style="text-decoration:none;">
+        <button type="button" class="clear-btn">Clear Values</button>
+    </a>
+
+    {% if prediction %}
+    <div class="result">
+        🌫️ <b>Predicted PM2.5:</b> {{ prediction }}
+
+        <div class="
+            {% if aqi_category == 'Good' %}aqi-good
+            {% elif aqi_category == 'Moderate' %}aqi-moderate
+            {% else %}aqi-poor
+            {% endif %}
+        ">
+            AQI Status: {{ aqi_category }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        • Air Pollution Forecasting
+    </div>
+
+</div>
+</div>
+
+</body>
+</html>
